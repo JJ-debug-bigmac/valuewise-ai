@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="ValueWise AI ระบบเปรียบเทียบและแนะนำสินค้าอย่างอธิบายได้" />
+  <title>เปรียบเทียบโน้ตบุ๊ก — ValueWise AI</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .product-visual {
+      position: relative;
+      flex: none;
+      height: clamp(160px, 19vw, 220px);
+      overflow: hidden;
+    }
+    .product-visual img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      object-fit: contain;
+      background: #fff;
+    }
+    .product-image-fallback {
+      color: #515d77;
+      font-size: .875rem;
+    }
+    .shopping-toolbar { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:16px; }
+    .shopping-toolbar:empty { display:none; }
+    .shopping-toolbar [role="status"] { color:var(--muted); }
+    .shopping-toolbar [aria-pressed="true"] { border-color:var(--blue); }
+    .card-actions { flex-wrap:wrap; }
+    .card-actions button { flex:1 1 auto; }
+    .card-actions button:disabled { opacity:.55; cursor:default; }
+    .product-card { min-width:0; border-radius:20px; }
+    .product-card .product-visual { background:#fff; border-bottom:1px solid var(--line); }
+    .product-origin { color:var(--muted); }
+    .product-description { margin:10px 0; }
+    .product-spec { font-size:.875rem; color:var(--muted); margin:0 0 8px; overflow-wrap:anywhere; }
+    .product-price small { display:block; margin-top:5px; color:var(--muted); font:400 .875rem/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Noto Sans Thai','Segoe UI',sans-serif; }
+    button.score { width:100%; border:0; cursor:pointer; font-family:inherit; text-align:left; }
+    button.score strong { font-size:1.1rem; }
+    .product-details { margin:10px 0; font-size:.875rem; }
+    .product-details summary { cursor:pointer; }
+    .product-details dl { margin:10px 0; display:grid; grid-template-columns:auto 1fr; gap:6px 12px; }
+    .product-details dd { margin:0; color:var(--muted); }
+    .product-details a, .compare-panel.empty-state a { color:var(--blue); text-decoration:underline; }
+    .product-card .card-actions { margin-top:auto; padding-top:14px; }
+    .compare-panel { padding:0; overflow:hidden; }
+    .compare-panel.empty-state { padding:36px 20px; }
+    .compare-scroll { overflow:auto; }
+    .compare-table { min-width:0; }
+    .compare-table th, .compare-table td { min-width:180px; padding:16px; overflow-wrap:anywhere; }
+    .compare-table th:first-child { position:sticky; left:0; min-width:108px; background:var(--card); z-index:1; }
+    .compare-table tbody th { color:var(--muted); font-weight:500; }
+    .compare-table tr:last-child td, .compare-table tbody tr:last-child th { border-bottom:0; }
+    .compare-table .compare-photo { margin:0 0 12px; height:118px; border-radius:12px; background:white; }
+    .compare-name { margin-top:4px; font-weight:700; }
+    .compare-remove { margin-top:6px; padding:0; border:0; background:none; color:var(--blue); cursor:pointer; font:inherit; font-size:.875rem; }
+    .compare-note { margin:0; padding:14px 18px; border-bottom:1px solid var(--line); background:var(--paper); }
+    .compare-value { color:var(--green); }
+    @media (prefers-reduced-motion:reduce) {
+      .hero::before, .hero-card, .hero h1, .hero-copy, .section-head { animation:none !important; }
+      .product-card, .product-visual img, .reveal { transition:none !important; }
+      .reveal { opacity:1; transform:none; }
+    }
+    :root{--blue:#2563eb;--purple:#7c3aed}
+    body{background:linear-gradient(180deg,#fbfcff 0%,#f3f6fc 48%,#fbfcff 100%)}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(247,249,253,.82);backdrop-filter:blur(20px);border-bottom:1px solid rgba(225,230,240,.7)}
+    .hero{min-height:760px;position:relative;isolation:isolate}.hero:before{content:'';position:absolute;z-index:-1;inset:5% 22% 12%;background:radial-gradient(circle,rgba(126,145,255,.22),transparent 68%);filter:blur(10px);animation:glow 8s ease-in-out infinite alternate}
+    .hero-card{animation:floatCard 6s ease-in-out infinite;transform:perspective(900px) rotateY(-5deg)}.hero h1{animation:rise .9s both}.hero-copy{animation:rise 1.1s .08s both}.hero-actions{animation:rise 1.1s .16s both}
+    .product-card{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease}.product-card:hover{transform:translateY(-8px);box-shadow:0 24px 48px rgba(43,57,111,.14)}.product-visual img{transition:transform .55s ease}.product-card:hover .product-visual img{transform:scale(1.06)}
+    .section{scroll-margin-top:90px}.section-head{animation:rise .7s both}.score{transition:background .3s ease}.card-actions button{transition:transform .25s ease,background .25s ease}.card-actions button:hover{transform:translateY(-2px)}
+    .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}.reveal.revealed{opacity:1;transform:none}.intro-strip{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;padding:70px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.intro-strip h2{margin:12px 0 0;font:600 clamp(2rem,4vw,3.7rem)/1 -apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Noto Sans Thai','Segoe UI',sans-serif;letter-spacing:-.07em}.intro-strip h2 em{font-style:normal;color:var(--purple)}.intro-strip>p{margin:0;color:var(--muted);font-size:1.05rem}.how-it-works{padding:100px 0}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.steps article{min-height:190px;padding:25px;background:var(--paper)}.steps b{color:var(--blue);font:700 1.6rem -apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Noto Sans Thai','Segoe UI',sans-serif}.steps h3{margin:32px 0 8px}.steps p{margin:0;color:var(--muted)}@media(max-width:700px){.intro-strip,.steps{grid-template-columns:1fr}.intro-strip{gap:25px}}
+    @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@keyframes floatCard{0%,100%{translate:0 0}50%{translate:0 -12px}}@keyframes glow{from{transform:scale(.92);opacity:.65}to{transform:scale(1.08);opacity:1}}
+    @media(max-width:900px){.topbar{position:relative}.hero-card{transform:none}}
+  </style>
+</head>
+<body data-page="compare">
+  <header class="topbar"><a class="logo" href="index.html">ValueWise <span>AI</span></a><nav><a href="index.html#recommend">AI แนะนำ</a><a href="index.html#products">สินค้า</a><a href="compare.html" aria-current="page" class="active">เปรียบเทียบ <b id="compareCount">0</b></a><a href="index.html#dashboard">แดชบอร์ด</a></nav><button id="themeBtn" class="icon-btn" aria-label="เปลี่ยนธีม">◐</button></header>
+  <main id="home" class="compare-page">
+    <section class="section wrap compare-hero">
+      <div class="section-head"><div><p class="eyebrow">COMPARE</p><h2>เปรียบเทียบโน้ตบุ๊ก</h2></div><p class="hint">เลือกได้สูงสุด 4 รุ่น · <span id="pickCount">0/4</span></p></div>
+      <div class="assistant compare-picker">
+        <label for="pickInput"><b>เพิ่มรุ่นที่ต้องการเทียบ</b></label>
+        <div class="prompt-row picker-row">
+          <input id="pickInput" list="pickList" autocomplete="off" placeholder="พิมพ์ชื่อรุ่น แบรนด์ หรือ CPU เช่น Victus, Lenovo, RTX 4050">
+          <datalist id="pickList"></datalist>
+          <button id="pickAdd" class="primary" type="button"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v14h-2z"/><path d="M5 11h14v2H5z"/></svg><span>เพิ่ม</span></button>
+        </div>
+        <p id="pickMsg" class="pick-msg" role="status"></p>
+        <div class="shopping-toolbar quick-fill"><span>เทียบเร็ว:</span>
+          <button type="button" class="csv-label" data-quick="value">3 รุ่นคะแนนสูงสุด</button>
+          <button type="button" class="csv-label" data-quick="deal">3 รุ่นคุ้มราคาที่สุด</button>
+          <button type="button" class="csv-label" data-quick="power">3 รุ่นสเปกแรงที่สุด</button>
+          <button type="button" class="csv-label" data-quick="cheap">3 รุ่นราคาถูกที่สุด</button>
+        </div>
+      </div>
+    </section>
+    <section class="wrap compare-results">
+      <div id="compareSummary" class="compare-summary"></div>
+      <div class="shopping-toolbar compare-tools">
+        <button id="clearCompare" type="button" class="csv-label">ล้างทั้งหมด</button>
+        <button id="exportCompare" type="button" class="csv-label">ดาวน์โหลด CSV</button>
+        <a class="csv-label" href="index.html#products">เลือกเพิ่มจากหน้าสินค้า</a>
+      </div>
+      <div id="comparePanel" class="compare-panel empty-state">ยังไม่ได้เลือกสินค้า</div>
+    </section>
+  </main>
+  <footer class="footer wrap">ValueWise AI · ระบบช่วยตัดสินใจจากข้อมูล <span>คะแนนเป็นการประมาณจากข้อมูลที่มี ไม่ใช่การรับประกันคุณภาพ · ปุ่ม “ดูใน Shopee” เป็นลิงก์พันธมิตร ทีมอาจได้รับค่าคอมมิชชันเมื่อคุณซื้อ โดยไม่มีผลต่อราคาหรือคะแนน</span></footer>
+  <script src="data.js"></script>
+  <script src="shopee-mall-data.js"></script>
+  <script src="shopee-links.js"></script>
+  <script src="app.js"></script>
+  <script src="compare-page.js"></script>
+  <script src="i18n.js"></script>
+</body></html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="ValueWise AI ระบบเปรียบเทียบและแนะนำสินค้าอย่างอธิบายได้" />
+  <title>ValueWise AI — เปรียบเทียบสินค้าอย่างคุ้มค่า</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .product-visual {
+      position: relative;
+      flex: none;
+      height: clamp(160px, 19vw, 220px);
+      overflow: hidden;
+    }
+    .product-visual img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      object-fit: contain;
+      background: #fff;
+    }
+    .product-image-fallback {
+      color: #515d77;
+      font-size: .875rem;
+    }
+    .shopping-toolbar { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:16px; }
+    .shopping-toolbar:empty { display:none; }
+    .shopping-toolbar [role="status"] { color:var(--muted); }
+    .shopping-toolbar [aria-pressed="true"] { border-color:var(--blue); }
+    .card-actions { flex-wrap:wrap; }
+    .card-actions button { flex:1 1 auto; }
+    .card-actions button:disabled { opacity:.55; cursor:default; }
+    .product-card { min-width:0; border-radius:20px; }
+    .product-card .product-visual { background:#fff; border-bottom:1px solid var(--line); }
+    .product-origin { color:var(--muted); }
+    .product-description { margin:10px 0; }
+    .product-spec { font-size:.875rem; color:var(--muted); margin:0 0 8px; overflow-wrap:anywhere; }
+    .product-price small { display:block; margin-top:5px; color:var(--muted); font:400 .875rem/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Noto Sans Thai','Segoe UI',sans-serif; }
+    button.score { width:100%; border:0; cursor:pointer; font-family:inherit; text-align:left; }
+    button.score strong { font-size:1.1rem; }
+    .product-details { margin:10px 0; font-size:.875rem; }
+    .product-details summary { cursor:pointer; }
+    .product-details dl { margin:10px 0; display:grid; grid-template-columns:auto 1fr; gap:6px 12px; }
+    .product-details dd { margin:0; color:var(--muted); }
+    .product-details a, .compare-panel.empty-state a { color:var(--blue); text-decoration:underline; }
+    .product-card .card-actions { margin-top:auto; padding-top:14px; }
+    .compare-panel { padding:0; overflow:hidden; }
+    .compare-panel.empty-state { padding:36px 20px; }
+    .compare-scroll { overflow:auto; }
+    .compare-table { min-width:0; }
+    .compare-table th, .compare-table td { min-width:180px; padding:16px; overflow-wrap:anywhere; }
+    .compare-table th:first-child { position:sticky; left:0; min-width:108px; background:var(--card); z-index:1; }
+    .compare-table tbody th { color:var(--muted); font-weight:500; }
+    .compare-table tr:last-child td, .compare-table tbody tr:last-child th { border-bottom:0; }
+    .compare-table .compare-photo { margin:0 0 12px; height:118px; border-radius:12px; background:white; }
+    .compare-name { margin-top:4px; font-weight:700; }
+    .compare-remove { margin-top:6px; padding:0; border:0; background:none; color:var(--blue); cursor:pointer; font:inherit; font-size:.875rem; }
+    .compare-note { margin:0; padding:14px 18px; border-bottom:1px solid var(--line); background:var(--paper); }
+    .compare-value { color:var(--green); }
+    @media (prefers-reduced-motion:reduce) {
+      .hero::before, .hero-card, .hero h1, .hero-copy, .section-head { animation:none !important; }
+      .product-card, .product-visual img, .reveal { transition:none !important; }
+      .reveal { opacity:1; transform:none; }
+    }
+    :root{--blue:#2563eb;--purple:#7c3aed}
+    body{background:linear-gradient(180deg,#fbfcff 0%,#f3f6fc 48%,#fbfcff 100%)}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(247,249,253,.82);backdrop-filter:blur(20px);border-bottom:1px solid rgba(225,230,240,.7)}
+    .hero{min-height:760px;position:relative;isolation:isolate}.hero:before{content:'';position:absolute;z-index:-1;inset:5% 22% 12%;background:radial-gradient(circle,rgba(126,145,255,.22),transparent 68%);filter:blur(10px);animation:glow 8s ease-in-out infinite alternate}
+    .hero-card{animation:floatCard 6s ease-in-out infinite;transform:perspective(900px) rotateY(-5deg)}.hero h1{animation:rise .9s both}.hero-copy{animation:rise 1.1s .08s both}.hero-actions{animation:rise 1.1s .16s both}
+    .product-card{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease}.product-card:hover{transform:translateY(-8px);box-shadow:0 24px 48px rgba(43,57,111,.14)}.product-visual img{transition:transform .55s ease}.product-card:hover .product-visual img{transform:scale(1.06)}
+    .section{scroll-margin-top:90px}.section-head{animation:rise .7s both}.score{transition:background .3s ease}.card-actions button{transition:transform .25s ease,background .25s ease}.card-actions button:hover{transform:translateY(-2px)}
+    .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}.reveal.revealed{opacity:1;transform:none}.intro-strip{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;padding:70px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.intro-strip h2{margin:12px 0 0;font:600 clamp(2rem,4vw,3.7rem)/1 -apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Noto Sans Thai','Segoe UI',sans-serif;letter-spacing:-.07em}.intro-strip h2 em{font-style:normal;color:var(--purple)}.intro-strip>p{margin:0;color:var(--muted);font-size:1.05rem}.how-it-works{padding:100px 0}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.steps article{min-height:190px;padding:25px;background:var(--paper)}.steps b{color:var(--blue);font:700 1.6rem -apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Noto Sans Thai','Segoe UI',sans-serif}.steps h3{margin:32px 0 8px}.steps p{margin:0;color:var(--muted)}@media(max-width:700px){.intro-strip,.steps{grid-template-columns:1fr}.intro-strip{gap:25px}}
+    @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@keyframes floatCard{0%,100%{translate:0 0}50%{translate:0 -12px}}@keyframes glow{from{transform:scale(.92);opacity:.65}to{transform:scale(1.08);opacity:1}}
+    @media(max-width:900px){.topbar{position:relative}.hero-card{transform:none}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><a class="logo" href="#home">ValueWise <span>AI</span></a><nav><a href="#recommend">AI แนะนำ</a><a href="#products">สินค้า</a><a href="compare.html">เปรียบเทียบ <b id="compareCount">0</b></a><a href="#dashboard">แดชบอร์ด</a></nav><button id="themeBtn" class="icon-btn" aria-label="เปลี่ยนธีม">◐</button></header>
+  <main id="home">
+    <section class="hero wrap"><div><p class="eyebrow">SMART PRODUCT COMPARISON</p><h1>ซื้อให้คุ้ม<br>ด้วยข้อมูลที่ <em>เข้าใจได้</em></h1><p class="hero-copy">บอกความต้องการของคุณ แล้วให้ ValueWise AI ช่วยจัดลำดับสินค้าอย่างโปร่งใส ทั้งสเปก ราคาที่ AI ประเมิน และงบของคุณ</p></div><div class="hero-card"><div class="orb orb-a"></div><div class="orb orb-b"></div><p class="card-label">VALUE SCORE</p><strong>100<span> รุ่น</span></strong><p>โน้ตบุ๊กจริงที่ AI ประเมินราคาให้แล้ว</p><div class="mini-bars"><i style="width:88%"></i><i style="width:76%"></i><i style="width:94%"></i></div><small>ประสิทธิภาพ · ความคุ้มราคา · งบ</small></div></section>
+    <section id="recommend" class="section wrap"><div class="section-head"><div><p class="eyebrow">01 / AI SHOPPING ASSISTANT</p><h2>คุณกำลังมองหาอะไร?</h2></div><span class="demo-pill">ข้อมูลจริง 648 รายการ · Advice และ Shopee Mall</span></div><div class="assistant"><div class="prompt-row"><textarea id="query" rows="2" aria-label="เล่าความต้องการ" placeholder="เช่น หาโน้ตบุ๊กไม่เกิน 25,000 บาท สำหรับเขียนโปรแกรมและเรียนมหาวิทยาลัย พกพาง่าย"></textarea><button id="recommendBtn" class="primary"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><span>วิเคราะห์ความต้องการ</span></button></div><div id="preferenceOutput" class="preference-output hidden"></div></div></section>
+    <section class="intro-strip wrap"><div><p class="eyebrow">WHY VALUEWISE</p><h2>ตัดสินใจจากสิ่งที่สำคัญ<br><em>ไม่ใช่แค่ราคาที่ถูกที่สุด</em></h2></div><p>ValueWise AI ช่วยแปลงภาษาที่คุณใช้ในชีวิตประจำวันให้เป็นเกณฑ์เปรียบเทียบที่ชัดเจน แล้วอธิบายว่าทำไมสินค้าหนึ่งจึงเหมาะกับคุณมากกว่าอีกชิ้น คะแนนเป็นการประมาณจากข้อมูลที่มี เพื่อช่วยให้คุณตัดสินใจได้เร็วขึ้นและตรวจสอบเหตุผลได้เอง</p></section>
+    <section class="how-it-works wrap"><div class="section-head"><div><p class="eyebrow">HOW IT WORKS</p><h2>จากคำถามสู่คำตอบใน 3 ขั้น</h2></div></div><div class="steps"><article><b>01</b><h3>เล่าความต้องการ</h3><p>พิมพ์งบประมาณ งานที่ต้องใช้ และสิ่งที่ให้ความสำคัญด้วยภาษาปกติ</p></article><article><b>02</b><h3>ดูคะแนนที่อธิบายได้</h3><p>AI ประเมินราคาที่ควรเป็น แล้วให้คะแนนจากการใช้งาน ความคุ้ม และงบ พร้อมเหตุผล</p></article><article><b>03</b><h3>เทียบก่อนตัดสินใจ</h3><p>เลือกสินค้า 2–4 รายการเพื่อเห็นจุดต่าง ข้อดี ข้อจำกัด และการใช้งานที่เหมาะ</p></article></div></section>
+    <section id="products" class="section wrap"><div class="section-head"><div><p class="eyebrow">02 / COMPUTER PRODUCT SEARCH</p><h2>เลือกอุปกรณ์คอมพิวเตอร์ที่เหมาะกับคุณ</h2></div></div><div class="filters"><input id="search" placeholder="ค้นหารุ่น แบรนด์ CPU หรือการ์ดจอ"/><select id="category"><option value="">อุปกรณ์ทั้งหมด</option><option value="โน้ตบุ๊ก">โน้ตบุ๊ก</option></select><input id="minPrice" type="number" placeholder="ราคาต่ำสุด"/><input id="maxPrice" type="number" placeholder="ราคาสูงสุด"/><select id="dealFilter" aria-label="ความคุ้มราคา"><option value="">ทุกระดับราคา</option><option value="good">เฉพาะรุ่นคุ้มราคา</option><option value="notover">ไม่รวมรุ่นแพงเกิน</option></select><select id="sort" aria-label="เรียงตาม"><option value="value">คะแนน ValueWise</option><option value="deal">คุ้มราคาที่สุด (AI)</option><option value="priceAsc">ราคาต่ำสุด</option><option value="power">สเปกแรงที่สุด</option></select><label class="csv-label">นำเข้า CSV<input id="csvInput" type="file" accept=".csv,text/csv" hidden></label></div><div id="productGrid" class="product-grid"></div><p id="empty" class="empty hidden">ไม่พบสินค้าที่ตรงกับเงื่อนไข</p></section>
+    
+    <section id="dashboard" class="section wrap"><div class="section-head"><div><p class="eyebrow">03 / DASHBOARD</p><h2>ภาพรวมข้อมูลสินค้า</h2></div></div><div class="stats"><div><span>สินค้าในระบบ</span><strong id="statProducts">0</strong></div><div><span>ราคาเฉลี่ยโน้ตบุ๊ก</span><strong id="statPrice">฿0</strong></div><div><span>รุ่นที่ AI บอกว่าคุ้มราคา</span><strong id="statDeals">0</strong></div><div><span>ความแม่นยำ AI ประเมินราคา</span><strong id="statAccuracy">–</strong></div></div><div class="dashboard-grid"><div class="dash-card"><h3>ราคาเฉลี่ยโน้ตบุ๊กตามแบรนด์</h3><div id="priceChart" class="bar-chart"></div></div><div class="dash-card"><h3>Top 5 คะแนน ValueWise</h3><div id="topList"></div></div><div class="dash-card"><h3>AI ตรวจความคุ้มราคา</h3><div id="dealChart" class="bar-chart"></div></div><div class="dash-card"><h3>Feedback จากผู้ใช้</h3><div id="feedbackBox"></div></div></div></section>
+    <section id="data" class="section wrap"><div class="section-head"><div><p class="eyebrow">04 / DATASET</p><h2>โปร่งใสตั้งแต่ข้อมูลต้นทาง</h2></div></div><div class="data-note"><p>ข้อมูลโน้ตบุ๊ก <b>100 รุ่น 6 แบรนด์</b> จากใบราคาสาธารณะของ Advice (สาขาศรีราชา, อัปเดต 22 ก.ค. 2569) พร้อมรูปสินค้าจาก Advice ทำความสะอาดแล้ว: ตัดคอลัมน์ที่ว่างเกือบทั้งหมด เติมขนาดจอที่หาย และเพิ่มระดับ CPU (1–5) และการ์ดจอ (0–5) ราคาอาจเปลี่ยนแล้ว โปรดตรวจสอบที่ร้านก่อนซื้อ</p><p><b>สินค้าจาก Shopee Mall:</b> อุปกรณ์คอมพิวเตอร์อีก 548 รายการ 17 หมวด (โน้ตบุ๊ก จอ ซีพียู การ์ดจอ แรม SSD เมนบอร์ด คีย์บอร์ด เมาส์ หูฟัง ฯลฯ) จาก 5 ร้าน Shopee Mall: JIB, Advice, BaNANA, HP Gaming Store และ bmax เลือกรุ่นขายดีของแต่ละหมวด พร้อมรูปสินค้าจากหน้าร้าน Shopee ราคาวันที่ 12 ธ.ค. 2569 สินค้ากลุ่มนี้ยังไม่มีสเปกแยกช่อง จึงยังไม่ได้คะแนน ValueWise และ AI ประเมินราคา</p><p><b>AI ประเมินราคา:</b> Ridge Regression ทำนายราคาที่ควรเป็นจาก CPU, การ์ดจอ, RAM, SSD และจอ OLED ถ้าราคาจริงต่ำกว่าที่ประเมิน 10% ขึ้นไป = คุ้มราคา, สูงกว่า 10% ขึ้นไป = แพงกว่าที่ควร</p><p>นำเข้า CSV เพิ่มได้ (คอลัมน์สเปกไม่บังคับ แต่ถ้ามีจะได้คะแนนแบบโน้ตบุ๊ก):</p><code>product_id, product_name, brand, category, price, specifications, seller, product_url, updated_at, cpu, gpu, ram_gb, ssd_gb, display_inch, oled, os, warranty, shopee_link</code></div></section>
+  </main><footer class="footer wrap">ValueWise AI · ระบบช่วยตัดสินใจจากข้อมูล <span>คะแนนเป็นการประมาณจากข้อมูลที่มี ไม่ใช่การรับประกันคุณภาพ · ปุ่ม “ดูใน Shopee” เป็นลิงก์พันธมิตร ทีมอาจได้รับค่าคอมมิชชันเมื่อคุณซื้อ โดยไม่มีผลต่อราคาหรือคะแนน</span></footer>
+  <script src="data.js"></script>
+  <script src="shopee-mall-data.js"></script>
+  <script src="shopee-links.js"></script>
+  <script src="app.js"></script>
+  <script src="shopping-tools.js"></script>
+  <script src="i18n.js"></script>
+</body></html>
